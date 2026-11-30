@@ -1,20 +1,49 @@
 import 'package:material_ui/material_ui.dart';
-import 'dart:developer' as developer;
 
 void main() {
-	runApp(const MainApp());
+	runApp(MainApp());
 }
 
 class MainApp extends StatelessWidget {
 	const MainApp({super.key});
+	
+	@override
+	Widget build(BuildContext context) {
+		return MaterialApp(
+			home: MyApp(),
+		);
+	}
+}
+
+class MyApp extends StatefulWidget {
+	const MyApp({super.key});
 
 	@override
+	MyAppState createState() => MyAppState();
+}
+
+class MyAppState extends State<MyApp> {
+
+var userInput = '';
+var result = '';
+
+final List<String> buttons = [
+	'7', '8', '9', 'C', 'AC',
+	'4', '5', '6', '+', '-',
+	'1', '2', '3', 'x', '/',
+	'0', '.', '00', '=',
+];
+
+	void _onButton(String label) {
+		debugPrint('button pressed: $label');
+	}
+
+///UI
+  @override
 	Widget build(BuildContext context) {
 		const title = 'Calculator';
 
-		return MaterialApp(
-			title: title,
-			home: Scaffold(
+		return Scaffold(
 				appBar: AppBar(title: const Text(title)),
 				body: Column(
 					children: [
@@ -38,51 +67,53 @@ class MainApp extends StatelessWidget {
 								)
 							),
 						),
-						GridView.count(
+						GridView.builder(
 							shrinkWrap: true,
-							crossAxisCount: 5,
-							children: [
-								CalcButton(label: '7', onPressed: () => debugPrint('button pressed: 7')),
-								CalcButton(label: '8', onPressed: () => debugPrint('button pressed: 8')),
-								CalcButton(label: '9', onPressed: () => debugPrint('button pressed: 9')),
-								CalcButton(label: 'C', onPressed: () => debugPrint('button pressed: C')),
-								CalcButton(label: 'AC', onPressed: () => debugPrint('button pressed: AC')),
-								CalcButton(label: '4', onPressed: () => debugPrint('button pressed: 4')),
-								CalcButton(label: '5', onPressed: () => debugPrint('button pressed: 5')),
-								CalcButton(label: '6', onPressed: () => debugPrint('button pressed: 6')),
-								CalcButton(label: '+', onPressed: () => debugPrint('button pressed: +')),
-								CalcButton(label: '-', onPressed: () => debugPrint('button pressed: -')),
-								CalcButton(label: '1', onPressed: () => debugPrint('button pressed: 1')),
-								CalcButton(label: '2', onPressed: () => debugPrint('button pressed: 2')),
-								CalcButton(label: '3', onPressed: () => debugPrint('button pressed: 3')),
-								CalcButton(label: 'x', onPressed: () => debugPrint('button pressed: x')),
-								CalcButton(label: '/', onPressed: () => debugPrint('button pressed: /')),
-								CalcButton(label: '0', onPressed: () => debugPrint('button pressed: 0')),
-								CalcButton(label: '.', onPressed: () => debugPrint('button pressed: .')),
-								CalcButton(label: '00', onPressed: () => debugPrint('button pressed: 00')),
-								CalcButton(label: '=', onPressed: () => debugPrint('button pressed: =')),
-							]
+							itemCount: buttons.length,
+							gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+								crossAxisCount: 5),
+							itemBuilder: (BuildContext context, int index) 
+							{
+								final label = buttons[index];
+								return (CalcButton(label: label, onPressed: () => _onButton(label), color: Colors.white, textColor: Colors.teal));
+							},
 						),
 					],
 				),
-			),
-		);
+			);
 	}
 }
 
 class CalcButton extends StatelessWidget {
 	final String label;
 	final VoidCallback onPressed;
+	final Color? color;
+	final Color? textColor;
 
-	const CalcButton({super.key, required this.label, required this.onPressed,});
+	const CalcButton({super.key, required this.label, required this.onPressed, this.color, this.textColor});
 
+	
 	@override
 	Widget build(BuildContext context)  {
 		return Padding(
 			padding: const EdgeInsets.all(4),
 			child: ElevatedButton(
 				onPressed: onPressed,
-				child: Text(label, style: Theme.of(context).textTheme.headlineSmall,),
+				style: ButtonStyle(
+					padding: WidgetStateProperty.all(EdgeInsets.zero),
+					textStyle: WidgetStateProperty.all(Theme.of(context).textTheme.headlineSmall),
+					foregroundColor: WidgetStateProperty.all(textColor),
+					backgroundColor: WidgetStateProperty.resolveWith<Color?>(
+						(Set<WidgetState> states) {
+							if (states.contains(WidgetState.pressed)) 
+							{
+								return (Theme.of(context).colorScheme.primary.withValues(alpha: 0.5));
+							}
+							return (color);
+						}
+					),
+					shape: WidgetStateProperty.all(ContinuousRectangleBorder())),
+				child: Text(label, overflow: TextOverflow.visible, textAlign: TextAlign.start, textDirection: TextDirection.ltr, softWrap: false),
 			),
 		);
 	}
